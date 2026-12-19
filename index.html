@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สนุกอ่าน สนุกนับ</title>
+  <style>
+    :root {
+      --purple: #7357d8;
+      --pink: #ff83a8;
+      --yellow: #ffd75e;
+      --green: #7bd9a5;
+      --ink: #302c47;
+      --paper: #fffdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: linear-gradient(135deg, #fff8e6, #f1edff 55%, #e8f8ff);
+      font-family: Tahoma, "Noto Sans Thai", sans-serif;
+    }
+
+    button { font: inherit; cursor: pointer; }
+
+    .app {
+      width: min(1000px, 100%);
+      margin: auto;
+      padding: 22px 16px 44px;
+    }
+
+    header { text-align: center; padding: 20px 10px 16px; }
+    .mascot { font-size: 54px; line-height: 1; }
+
+    h1 {
+      margin: 10px 0 6px;
+      color: var(--purple);
+      font-size: clamp(28px, 5vw, 42px);
+    }
+
+    .subtitle { margin: 0; color: #6c6683; font-size: 17px; }
+
+    .tabs, .controls, .game-controls, .mode-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .tab, .action, .pill {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 17px;
+      font-weight: 700;
+    }
+
+    .tab {
+      border-radius: 999px;
+      padding: 12px 20px;
+      background: white;
+      color: var(--ink);
+      box-shadow: 0 4px 12px #47398918;
+    }
+
+    .tab.active { color: white; background: var(--purple); }
+    .action { background: #eee9ff; color: var(--purple); }
+    .action.primary { background: var(--pink); color: #54263a; }
+    .action.yellow { background: var(--yellow); color: #5c4700; }
+    .action.green { background: var(--green); color: #17472b; }
+    .pill { background: #eee9ff; color: var(--purple); }
+
+    .panel {
+      min-height: 370px;
+      padding: clamp(18px, 4vw, 32px);
+      background: var(--paper);
+      border: 3px solid white;
+      border-radius: 28px;
+      box-shadow: 0 12px 32px #47398917;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      color: var(--purple);
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .card {
+      max-width: 620px;
+      margin: 18px auto;
+      padding: 24px;
+      text-align: center;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #fff4c8, #ffe8f1);
+    }
+
+    .big-letter {
+      color: var(--purple);
+      font-size: clamp(78px, 18vw, 130px);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .picture { margin: 8px 0; font-size: 72px; }
+
+    .word {
+      margin: 8px 0;
+      font-size: clamp(25px, 5vw, 36px);
+      font-weight: 800;
+    }
+
+    .hint { color: #716b82; font-size: 15px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .grid button {
+      min-height: 56px;
+      border: 2px solid #eee9ff;
+      border-radius: 15px;
+      background: white;
+      color: var(--purple);
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .grid button:hover, .grid button.selected {
+      background: #eee9ff;
+      border-color: var(--purple);
+    }
+
+    .number-grid button { font-size: 18px; }
+    .quiz-card { max-width: 650px; margin: 20px auto; text-align: center; }
+    .score { color: #6c6683; font-weight: 700; }
+    .question { margin: 18px 0; font-size: clamp(24px, 5vw, 34px); font-weight: 800; }
+
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(110px, 1fr));
+      gap: 12px;
+      max-width: 460px;
+      margin: 18px auto;
+    }
+
+    .answer {
+      min-height: 72px;
+      border: 3px solid #eee9ff;
+      border-radius: 18px;
+      background: white;
+      color: var(--ink);
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .answer:hover { background: #f1edff; border-color: var(--purple); }
+    .answer:disabled { opacity: 0.75; cursor: default; }
+    .feedback { min-height: 32px; margin: 14px 0; font-size: 20px; font-weight: 800; }
+    .note { margin-top: 24px; color: #777186; font-size: 13px; text-align: center; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 520px) {
+      .panel { padding: 16px; border-radius: 20px; }
+      .tabs { gap: 7px; }
+      .tab { padding: 10px 13px; }
+      .card { padding: 18px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="mascot" aria-hidden="true">🐻📚</div>
+      <h1>สนุกอ่าน สนุกนับ</h1>
+      <p class="subtitle">เรียนรู้ตัวอักษรและตัวเลขไปกับน้องหมี</p>
+    </header>
+
+    <nav class="tabs" aria-label="เมนูบทเรียน">
+      <button class="tab active" data-page="thai">ก–ฮ ภาษาไทย</button>
+      <button class="tab" data-page="english">A–Z English</button>
+      <button class="tab" data-page="numbers">เลข 1–100</button>
+      <button class="tab" data-page="games">เล่นเกม</button>
+    </nav>
+
+    <section class="panel" id="thaiPage">
+      <h2 class="section-title">เรียนพยัญชนะไทย</h2>
+      <article class="card" id="thaiCard"></article>
+      <div class="controls">
+        <button class="action" id="thaiPrev">← ก่อนหน้า</button>
+        <button class="action primary" id="thaiSpeak">🔊 ฟังอีกครั้ง</button>
+        <button class="action" id="thaiNext">ถัดไป →</button>
+      </div>
+      <div class="grid" id="thaiGrid" aria-label="เลือกพยัญชนะไทย"></div>
+    </section>
+
+    <section class="panel" id="englishPage" hidden>
+      <h2 class="section-title">เรียนตัวอักษรภาษาอังกฤษ</h2>
+      <article class="card" id="englishCard"></article>
+      <div class="controls">
+        <button class="action" id="englishPrev">← Previous</button>
+        <button class="action primary" id="englishSpeak">🔊 Listen again</button>
+        <button class="action" id="englishNext">Next →</button>
+      </div>
+      <div class="grid" id="englishGrid" aria-label="เลือกตัวอักษรภาษาอังกฤษ"></div>
+    </section>
+
+    <section class="panel" id="numbersPage" hidden>
+      <h2 class="section-title">เรียนรู้ตัวเลข 1–100</h2>
+      <article class="card" id="numberCard"></article>
+      <div class="controls">
+        <button class="action" id="numberPrev">← ก่อนหน้า</button>
+        <button class="action primary" id="numberSpeak">🔊 อ่านเลข</button>
+        <button class="action" id="numberNext">ถัดไป →</button>
+        <button class="action yellow" id="randomNumber">สุ่มเลข</button>
+      </div>
+      <div class="grid number-grid" id="numberGrid" aria-label="เลือกตัวเลข"></div>
+    </section>
+
+    <section class="panel" id="gamesPage" hidden>
+      <h2 class="section-title">เกมทายคำแสนสนุก</h2>
+      <div class="mode-row">
+        <button class="pill" id="thaiGameMode">เกม ก–ฮ</button>
+        <button class="pill" id="englishGameMode">เกม A–Z</button>
+        <button class="pill" id="numberGameMode">เกมตัวเลข</button>
+      </div>
+      <div class="quiz-card">
+        <div class="score" id="score">คะแนน: 0</div>
+        <div class="question" id="question">กดปุ่ม “เริ่มเกม” เพื่อเล่น</div>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="game-controls">
+          <button class="action primary" id="startGame">เริ่มเกม</button>
+          <button class="action green" id="nextQuestion" hidden>ข้อต่อไป →</button>
+        </div>
+      </div>
+      <p class="hint">แตะคำตอบเพื่อฟังเสียงอ่านตัวอักษรหรือคำศัพท์</p>
+    </section>
+
+    <p class="note">
+      เสียงอ่านใช้เสียงจากอุปกรณ์ หากยังไม่ได้ยินเสียง ให้แตะหรือคลิกหน้าเว็บหนึ่งครั้งก่อน
+    </p>
+  </main>
+
+  <script>
+    const thaiLetters = [
+      ["ก", "ไก่", "🐓"], ["ข", "ไข่", "🥚"], ["ฃ", "ขวด", "🍾"],
+      ["ค", "ควาย", "🐃"], ["ฅ", "คน", "🧒"], ["ฆ", "ระฆัง", "🔔"],
+      ["ง", "งู", "🐍"], ["จ", "จาน", "🍽️"], ["ฉ", "ฉิ่ง", "🥁"],
+      ["ช", "ช้าง", "🐘"], ["ซ", "โซ่", "⛓️"], ["ฌ", "เฌอ", "🌳"],
+      ["ญ", "หญิง", "👧"], ["ฎ", "ชฎา", "👑"], ["ฏ", "ปฏัก", "🪄"],
+      ["ฐ", "ฐาน", "🧱"], ["ฑ", "มณโฑ", "👸"], ["ฒ", "ผู้เฒ่า", "👴"],
+      ["ณ", "เณร", "🙏"], ["ด", "เด็ก", "🧒"], ["ต", "เต่า", "🐢"],
+      ["ถ", "ถุง", "🛍️"], ["ท", "ทหาร", "🪖"], ["ธ", "ธง", "🚩"],
+      ["น", "หนู", "🐭"], ["บ", "ใบไม้", "🍃"], ["ป", "ปลา", "🐟"],
+      ["ผ", "ผึ้ง", "🐝"], ["ฝ", "ฝา", "🫙"], ["พ", "พาน", "🪷"],
+      ["ฟ", "ฟัน", "🦷"], ["ภ", "สำเภา", "⛵"], ["ม", "ม้า", "🐴"],
+      ["ย", "ยักษ์", "👹"], ["ร", "เรือ", "🚤"], ["ล", "ลิง", "🐒"],
+      ["ว", "แหวน", "💍"], ["ศ", "ศาลา", "🏠"], ["ษ", "ฤๅษี", "🧙"],
+      ["ส", "เสือ", "🐯"], ["ห", "หีบ", "🧰"], ["ฬ", "จุฬา", "🪁"],
+      ["อ", "อ่าง", "🛁"], ["ฮ", "นกฮูก", "🦉"]
+    ];
+
+    const englishLetters = [
+      ["A", "Ant", "🐜", "มด"], ["B", "Bear", "🐻", "หมี"],
+      ["C", "Cat", "🐱", "แมว"], ["D", "Dog", "🐶", "สุนัข"],
+      ["E", "Elephant", "🐘", "ช้าง"], ["F", "Fish", "🐟", "ปลา"],
+      ["G", "Giraffe", "🦒", "ยีราฟ"], ["H", "Hat", "🎩", "หมวก"],
+      ["I", "Ice cream", "🍦", "ไอศกรีม"], ["J", "Juice", "🧃", "น้ำผลไม้"],
+      ["K", "Kite", "🪁", "ว่าว"], ["L", "Lion", "🦁", "สิงโต"],
+      ["M", "Monkey", "🐒", "ลิง"], ["N", "Nest", "🪺", "รังนก"],
+      ["O", "Owl", "🦉", "นกฮูก"], ["P", "Panda", "🐼", "แพนด้า"],
+      ["Q", "Queen", "👑", "ราชินี"], ["R", "Rabbit", "🐰", "กระต่าย"],
+      ["S", "Sun", "☀️", "ดวงอาทิตย์"], ["T", "Tiger", "🐯", "เสือ"],
+      ["U", "Umbrella", "☂️", "ร่ม"], ["V", "Van", "🚐", "รถตู้"],
+      ["W", "Whale", "🐳", "วาฬ"], ["X", "Xylophone", "🎼", "ระนาด"],
+      ["Y", "Yo-yo", "🪀", "โยโย่"], ["Z", "Zebra", "🦓", "ม้าลาย"]
+    ];
+
+    const numberWords = [
+      "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า", "สิบ",
+      "สิบเอ็ด", "สิบสอง", "สิบสาม", "สิบสี่", "สิบห้า", "สิบหก", "สิบเจ็ด", "สิบแปด", "สิบเก้า", "ยี่สิบ",
+      "ยี่สิบเอ็ด", "ยี่สิบสอง", "ยี่สิบสาม", "ยี่สิบสี่", "ยี่สิบห้า", "ยี่สิบหก", "ยี่สิบเจ็ด", "ยี่สิบแปด", "ยี่สิบเก้า", "สามสิบ",
+      "สามสิบเอ็ด", "สามสิบสอง", "สามสิบสาม", "สามสิบสี่", "สามสิบห้า", "สามสิบหก", "สามสิบเจ็ด", "สามสิบแปด", "สามสิบเก้า", "สี่สิบ",
+      "สี่สิบเอ็ด", "สี่สิบสอง", "สี่สิบสาม", "สี่สิบสี่", "สี่สิบห้า", "สี่สิบหก", "สี่สิบเจ็ด", "สี่สิบแปด", "สี่สิบเก้า", "ห้าสิบ",
+      "ห้าสิบเอ็ด", "ห้าสิบสอง", "ห้าสิบสาม", "ห้าสิบสี่", "ห้าสิบห้า", "ห้าสิบหก", "ห้าสิบเจ็ด", "ห้าสิบแปด", "ห้าสิบเก้า", "หกสิบ",
+      "หกสิบเอ็ด", "หกสิบสอง", "หกสิบสาม", "หกสิบสี่", "หกสิบห้า", "หกสิบหก", "หกสิบเจ็ด", "หกสิบแปด", "หกสิบเก้า", "เจ็ดสิบ",
+      "เจ็ดสิบเอ็ด", "เจ็ดสิบสอง", "เจ็ดสิบสาม", "เจ็ดสิบสี่", "เจ็ดสิบห้า", "เจ็ดสิบหก", "เจ็ดสิบเจ็ด", "เจ็ดสิบแปด", "เจ็ดสิบเก้า", "แปดสิบ",
+      "แปดสิบเอ็ด", "แปดสิบสอง", "แปดสิบสาม", "แปดสิบสี่", "แปดสิบห้า", "แปดสิบหก", "แปดสิบเจ็ด", "แปดสิบแปด", "แปดสิบเก้า", "เก้าสิบ",
+      "เก้าสิบเอ็ด", "เก้าสิบสอง", "เก้าสิบสาม", "เก้าสิบสี่", "เก้าสิบห้า", "เก้าสิบหก", "เก้าสิบเจ็ด", "เก้าสิบแปด", "เก้าสิบเก้า", "หนึ่งร้อย"
+    ];
+
+    function speakParts(parts) {
+      if (!("speechSynthesis" in window)) return;
+
+      window.speechSynthesis.cancel();
+      const queue = [...parts];
+
+      function playNext() {
+        if (!queue.length) return;
+
+        const [text, lang] = queue.shift();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang;
+        utterance.rate = 0.78;
+        utterance.pitch = 1;
+        utterance.onend = playNext;
+        utterance.onerror = playNext;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      playNext();
+    }
+
+    function speak(text, lang) {
+      speakParts([[text, lang]]);
+    }
+
+    function speakAfterDisplay(parts) {
+      window.setTimeout(() => speakParts(parts), 250);
+    }
+
+    function speakEnglishAndThai(letter, word, translation) {
+      speakParts([
+        [`${letter}. ${word}.`, "en-US"],
+        [translation, "th-TH"]
+      ]);
+    }
+
+    const pages = {
+      thai: document.getElementById("thaiPage"),
+      english: document.getElementById("englishPage"),
+      numbers: document.getElementById("numbersPage"),
+      games: document.getElementById("gamesPage")
+    };
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+        button.classList.add("active");
+
+        Object.values(pages).forEach(page => page.hidden = true);
+        pages[button.dataset.page].hidden = false;
+
+        if (button.dataset.page === "thai") renderThai(true);
+        if (button.dataset.page === "english") renderEnglish(true);
+        if (button.dataset.page === "numbers") renderNumber(true);
+      });
+    });
+
+    // ภาษาไทย
+    let thaiIndex = 0;
+    const thaiCard = document.getElementById("thaiCard");
+    const thaiGrid = document.getElementById("thaiGrid");
+
+    function renderThai(autoRead = true) {
+      const [letter, word, emoji] = thaiLetters[thaiIndex];
+
+      thaiCard.innerHTML = `
+        <div class="big-letter">${letter}</div>
+        <div class="picture">${emoji}</div>
+        <div class="word">${letter} ${word}</div>
+        <p class="hint">ตัวที่ ${thaiIndex + 1} จาก ${thaiLetters.length}</p>
+      `;
+
+      [...thaiGrid.children].forEach((button, index) => {
+        button.classList.toggle("selected", index === thaiIndex);
+      });
+
+      if (autoRead) speakAfterDisplay([[`${letter} ${word}`, "th-TH"]]);
+    }
+
+    thaiLetters.forEach(([letter], index) => {
+      const button = document.createElement("button");
+      button.textContent = letter;
+      button.setAttribute("aria-label", `เรียนตัว ${letter}`);
+      button.addEventListener("click", () => {
+        thaiIndex = index;
+        renderThai(true);
+      });
+      thaiGrid.appendChild(button);
+    });
+
+    document.getElementById("thaiPrev").onclick = () => {
+      thaiIndex = (thaiIndex - 1 + thaiLetters.length) % thaiLetters.length;
+      renderThai(true);
+    };
+
+    document.getElementById("thaiNext").onclick = () => {
+      thaiIndex = (thaiIndex + 1) % thaiLetters.length;
+      renderThai(true);
+    };
+
+    document.getElementById("thaiSpeak").onclick = () => {
+      const [letter, word] = thaiLetters[thaiIndex];
+      speak(`${letter} ${word}`, "th-TH");
+    };
+
+    renderThai(true);
+
+    // ภาษาอังกฤษ
+    let englishIndex = 0;
+    const englishCard = document.getElementById("englishCard");
+    const englishGrid = document.getElementById("englishGrid");
+
+    function renderEnglish(autoRead = true) {
+      const [letter, word, emoji, translation] = englishLetters[englishIndex];
+
+      englishCard.innerHTML = `
+        <div class="big-letter">${letter} ${letter.toLowerCase()}</div>
+        <div class="picture">${emoji}</div>
+        <div class="word">${letter} ${word} — ${translation}</div>
+        <p class="hint">ตัวที่ ${englishIndex + 1} จาก ${englishLetters.length}</p>
+      `;
+
+      [...englishGrid.children].forEach((button, index) => {
+        button.classList.toggle("selected", index === englishIndex);
+      });
+
+      if (autoRead) {
+        window.setTimeout(
+          () => speakEnglishAndThai(letter, word, translation),
+          250
+        );
+      }
+    }
+
+    englishLetters.forEach(([letter], index) => {
+      const button = document.createElement("button");
+      button.textContent = letter;
+      button.setAttribute("aria-label", `เรียนตัว ${letter}`);
+      button.addEventListener("click", () => {
+        englishIndex = index;
+        renderEnglish(true);
+      });
+      englishGrid.appendChild(button);
+    });
+
+    document.getElementById("englishPrev").onclick = () => {
+      englishIndex = (englishIndex - 1 + englishLetters.length) % englishLetters.length;
+      renderEnglish(true);
+    };
+
+    document.getElementById("englishNext").onclick = () => {
+      englishIndex = (englishIndex + 1) % englishLetters.length;
+      renderEnglish(true);
+    };
+
+    document.getElementById("englishSpeak").onclick = () => {
+      const [letter, word, , translation] = englishLetters[englishIndex];
+      speakEnglishAndThai(letter, word, translation);
+    };
+
+    // ตัวเลข 1–100
+    let numberValue = 1;
+    const numberCard = document.getElementById("numberCard");
+    const numberGrid = document.getElementById("numberGrid");
+
+    function renderNumber(autoRead = false) {
+      const word = numberWords[numberValue - 1];
+
+      numberCard.innerHTML = `
+        <div class="big-letter">${numberValue}</div>
+        <div class="word">${word}</div>
+        <div class="picture">🔢</div>
+      `;
+
+      [...numberGrid.children].forEach((button, index) => {
+        button.classList.toggle("selected", index + 1 === numberValue);
+      });
+
+      if (autoRead) speakAfterDisplay([[word, "th-TH"]]);
+    }
+
+    for (let i = 1; i <= 100; i++) {
+      const button = document.createElement("button");
+      button.textContent = i;
+      button.setAttribute("aria-label", `เลข ${i}`);
+      button.addEventListener("click", () => {
+        numberValue = i;
+        renderNumber(true);
+      });
+      numberGrid.appendChild(button);
+    }
+
+    document.getElementById("numberPrev").onclick = () => {
+      numberValue = numberValue === 1 ? 100 : numberValue - 1;
+      renderNumber(true);
+    };
+
+    document.getElementById("numberNext").onclick = () => {
+      numberValue = numberValue === 100 ? 1 : numberValue + 1;
+      renderNumber(true);
+    };
+
+    document.getElementById("randomNumber").onclick = () => {
+      numberValue = Math.floor(Math.random() * 100) + 1;
+      renderNumber(true);
+    };
+
+    document.getElementById("numberSpeak").onclick = () => {
+      speak(numberWords[numberValue - 1], "th-TH");
+    };
+
+    renderNumber(false);
+
+    // เกม
+    let gameMode = "thai";
+    let correctAnswer = null;
+    let score = 0;
+    let questionLocked = false;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+    const scoreEl = document.getElementById("score");
+    const nextButton = document.getElementById("nextQuestion");
+
+    document.getElementById("thaiGameMode").onclick = () => setGameMode("thai");
+    document.getElementById("englishGameMode").onclick = () => setGameMode("english");
+    document.getElementById("numberGameMode").onclick = () => setGameMode("numbers");
+
+    function setGameMode(mode) {
+      gameMode = mode;
+      score = 0;
+      scoreEl.textContent = "คะแนน: 0";
+      questionEl.textContent = "กดปุ่ม “เริ่มเกม” เพื่อเล่น";
+      answersEl.innerHTML = "";
+      feedbackEl.textContent = "";
+      nextButton.hidden = true;
+    }
+
+    function shuffle(items) {
+      return items.sort(() => Math.random() - 0.5);
+    }
+
+    function startQuestion() {
+      feedbackEl.textContent = "";
+      nextButton.hidden = true;
+      answersEl.innerHTML = "";
+      questionLocked = false;
+
+      let choices = [];
+      let prompt = "";
+      let promptSpeech = [];
+
+      if (gameMode === "thai") {
+        const correct = thaiLetters[Math.floor(Math.random() * thaiLetters.length)];
+        correctAnswer = correct[0];
+
+        // คำถามภาษาไทย
+        prompt = `ตัวไหนอ่านว่า “${correct[1]}” ${correct[2]}`;
+        promptSpeech = [[`ตัวไหนอ่านว่า ${correct[1]}`, "th-TH"]];
+
+        choices = shuffle([
+          correct,
+          ...shuffle(thaiLetters.filter(item => item !== correct)).slice(0, 3)
+        ]).map(item => ({
+          label: item[0],
+          value: item[0],
+          speech: [[`${item[0]} ${item[1]}`, "th-TH"]]
+        }));
+      } else if (gameMode === "english") {
+        const correct = englishLetters[Math.floor(Math.random() * englishLetters.length)];
+        correctAnswer = correct[0];
+
+        // คำถามโหมดภาษาอังกฤษก็ถามเป็นภาษาไทย
+        prompt = `ตัวอักษรตัวไหนเป็นคำว่า ${correct[1]} แปลว่า ${correct[3]}?`;
+        promptSpeech = [[prompt, "th-TH"]];
+
+        choices = shuffle([
+          correct,
+          ...shuffle(englishLetters.filter(item => item !== correct)).slice(0, 3)
+        ]).map(item => ({
+          label: item[0],
+          value: item[0],
+          speechParts: [
+            [`${item[0]}. ${item[1]}.`, "en-US"],
+            [item[3], "th-TH"]
+          ]
+        }));
+      } else {
+        const correct = Math.floor(Math.random() * 100) + 1;
+        correctAnswer = String(correct);
+
+        // คำถามตัวเลขเป็นภาษาไทย
+        prompt = `เลขใดอ่านว่า ${numberWords[correct - 1]}?`;
+        promptSpeech = [[prompt, "th-TH"]];
+
+        const values = new Set([correct]);
+        while (values.size < 4) {
+          values.add(Math.floor(Math.random() * 100) + 1);
+        }
+
+        choices = shuffle([...values]).map(value => ({
+          label: String(value),
+          value: String(value),
+          speechParts: [[numberWords[value - 1], "th-TH"]]
+        }));
+      }
+
+      questionEl.textContent = prompt;
+      speakParts(promptSpeech);
+
+      choices.forEach(choice => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.textContent = choice.label;
+        button.setAttribute("aria-label", `เลือกคำตอบ ${choice.label}`);
+
+        button.addEventListener("click", () => {
+          if (questionLocked) return;
+          questionLocked = true;
+
+          // อ่านคำอ่านของตัวเลือกทุกครั้ง ทั้งเมื่อตอบถูกและตอบผิด
+          if (choice.speechParts) {
+            speakParts(choice.speechParts);
+          } else {
+            speakParts(choice.speech);
+          }
+
+          checkAnswer(choice.value);
+        });
+
+        answersEl.appendChild(button);
+      });
+    }
+
+    function checkAnswer(value) {
+      document.querySelectorAll(".answer").forEach(button => {
+        button.disabled = true;
+      });
+
+      if (value === correctAnswer) {
+        score++;
+        scoreEl.textContent = `คะแนน: ${score}`;
+        feedbackEl.textContent = "เก่งมาก! ตอบถูกแล้ว ⭐";
+        feedbackEl.style.color = "#21834d";
+      } else {
+        feedbackEl.textContent = `ลองใหม่นะ คำตอบที่ถูกคือ ${correctAnswer}`;
+        feedbackEl.style.color = "#c54a68";
+      }
+
+      nextButton.hidden = false;
+    }
+
+    document.getElementById("startGame").onclick = () => {
+      score = 0;
+      scoreEl.textContent = "คะแนน: 0";
+      startQuestion();
+    };
+
+    nextButton.onclick = startQuestion;
+  </script>
+</body>
+</html>
